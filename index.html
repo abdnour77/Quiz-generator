@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QuizGen — Full Stack</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ==========================================
+     شاشة تسجيل الدخول / التسجيل
+========================================== -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+  </div>
+ 
+  <div class="auth-box">
+    <div class="auth-logo">⚡ Quiz<span class="accent">Gen</span></div>
+    <p class="auth-sub">Converting lessons into tests</p>
+ 
+    <!-- تبديل بين Login و Register -->
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Log in</button>
+      <button class="tab-btn" onclick="switchTab('register')">New account</button>
+    </div>
+ 
+    <!-- ---- نموذج تسجيل الدخول ---- -->
+    <div id="loginForm">
+      <div class="field-group">
+        <label>e-mail</label>
+        <input type="email" id="loginEmail" class="input-field" placeholder="example@email.com"/>
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" class="input-field" placeholder="••••••••"/>
+      </div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="btn-auth" onclick="doLogin()">
+        <span id="loginBtnText">Accessing→</span>
+        <div class="btn-loader" id="loginLoader" style="display:none"></div>
+      </button>
+    </div>
+ 
+    <!-- ---- نموذج التسجيل ---- -->
+    <div id="registerForm" style="display:none">
+      <div class="field-group">
+        <label>User name</label>
+        <input type="text" id="regUsername" class="input-field" placeholder="Ahmed123"/>
+      </div>
+      <div class="field-group">
+        <label>E-mail</label>
+        <input type="email" id="regEmail" class="input-field" placeholder="example@email.com"/>
+      </div>
+      <div class="field-group">
+        <label>Password (at least 6 characters) </label>
+        <input type="password" id="regPass" class="input-field" placeholder="••••••••"/>
+      </div>
+      <div class="auth-error" id="registerError"></div>
+      <button class="btn-auth" onclick="doRegister()">
+        <span id="registerBtnText">Creat an account →</span>
+        <div class="btn-loader" id="registerLoader" style="display:none"></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+    
+
+<!-- ==========================================
+     الواجهة الرئيسية (بعد الدخول)
+========================================== -->
+<div id="mainApp" style="display:none">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">⚡ Quiz<span class="accent">Gen</span></div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showPage('generator')">The generator 🏠</button>
+      <button class="nav-btn" onclick="showPage('history')">My tests📚</button>
+
+
+    </nav>
+    <div class="user-info">
+      <span id="welcomeUser" class="welcome-txt"></span>
+      <button class="btn-logout" onclick="doLogout()">Log out</button>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       صفحة المولّد
+  ========================================== -->
+  <div id="page-generator" class="page">
+    <div class="gen-container">
+
+      <!-- لوحة الإدخال -->
+      <div class="panel">
+        <div class="panel-header">
+          <span>📖</span><h2>Lesson text</h2>
+        </div>
+
+        <div class="field-group">
+          <label>Lesson title</label>
+          <input type="text" id="lessonTitle" class="input-field" placeholder="Example HTML is ...."/>
+        </div>
+
+        <div class="field-group">
+          <label>Lesson text<span style="color:#ff6584">*</span></label>
+          <textarea id="lessonText" class="textarea-field" placeholder="Paste your lesson text here ...."></textarea>
+          <div class="char-count">Character<span id="charCount">0</span></div>
+        </div>
+
+        <div class="field-group">
+          <label>Types of questions</label>
+          <div class="type-grid">
+            <label class="type-card"><input type="checkbox" name="qtype" value="qcm" checked/><span class="type-label"><span>🔘</span>QCM</span></label>
+            <label class="type-card"><input type="checkbox" name="qtype" value="truefalse" checked/><span class="type-label"><span>✅</span>True/False</span></label>
+            <label class="type-card"><input type="checkbox" name="qtype" value="fill"/><span class="type-label"><span>✏️</span>Fill in the blank</span></label>
+            <label class="type-card"><input type="checkbox" name="qtype" value="short"/><span class="type-label"><span>💬</span>Short answer</span></label>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group half">
+            <label>Number of questions</label>
+            <select id="numQuestions" class="input-field">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+          <div class="field-group half">
+            <label>Difficulty</label>
+            <select id="difficulty" class="input-field">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-generate" id="generateBtn" onclick="generateQuiz()">
+       
+
+          <span id="btnText">Generate the test ⚡</span>
+          <div class="btn-loader" id="btnLoader" style="display:none"></div>
+        </button>
+      </div>
+
+      <!-- لوحة الاختبار -->
+      <div class="panel" id="outputPanel">
+        <div class="empty-state" id="emptyState">
+          <div style="font-size:3rem;opacity:.3">🎯</div>
+          <p>Your test will appear here</p>
+        </div>
+
+        <div id="quizOutput" style="display:none">
+          <div class="panel-header">
+            <span>🏆</span>
+            <h2 id="quizTitle">The test</h2>
+            <div style="margin-right:auto;display:flex;gap:.5rem">
+              <button class="action-btn" onclick="saveQuizToDB()" id="saveBtn" title="Saved to database">💾</button>
+              <button class="action-btn" onclick="retryQuiz()" title="Retest">🔄</button>
+            </div>
+          </div>
+
+          <div class="quiz-meta">
+            <span id="metaCount"></span>
+            <span id="metaDiff"></span>
+            <span id="saveStatus" class="save-badge" style="display:none">Saved ✅</span>
+          </div>
+
+          <div id="questionsContainer"></div>
+
+          <div id="submitZone" style="text-align:center;margin-top:1.5rem">
+            <button class="btn-submit" onclick="submitQuiz()">Correct the test 📊</button>
+          </div>
+
+          <div class="results-panel" id="resultsPanel" style="display:none">
+            <div class="score-circle">
+              <svg viewBox="0 0 100 100">
+                <circle class="bg-circle" cx="50" cy="50" r="42"/>
+                <circle class="fg-circle" id="scoreCircle" cx="50" cy="50" r="42"/>
+              </svg>
+              <div class="score-text">
+                <span id="scorePercent">0%</span>
+                <small>The result </small>
+              </div>
+            </div>
+            <div class="score-details">
+              <div class="score-stat"><span id="correctCount" class="stat-num green">0</span><span>True </span></div>
+              <div class="score-stat"><span id="wrongCount" class="stat-num red">0</span><span>False</span></div>
+            </div>
+            <button class="btn-retry" onclick="retryQuiz()">Try again 🔁</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       صفحة السجل (اختباراتي)
+  ========================================== -->
+  <div id="page-history" class="page" style="display:none">
+    <div class="history-container">
+      <h2 class="section-title">My saved tests 📚</h2>
+      <div id="historyList" class="history-list">
+        <div class="empty-state"><div style="font-size:3rem;opacity:.3">📭</div><p>No tests have been saved yet</p></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end mainApp -->
+
+<script src="script.js"></script>
+</body>
+</html>
